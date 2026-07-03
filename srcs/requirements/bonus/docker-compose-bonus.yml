@@ -1,0 +1,125 @@
+services:
+  bonus-nginx:
+    build: ./bonus-nginx
+    container_name: bonus-nginx
+    image: bonus-nginx
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress_data:/var/www/html
+    depends_on:
+      - bonus-wordpress
+    restart: unless-stopped
+    networks:
+      - inception
+
+  bonus-wordpress:
+    build: ./bonus-wordpress
+    container_name: bonus-wordpress
+    image: bonus-wordpress
+    env_file:
+      - ../../.env
+    volumes:
+      - wordpress_data:/var/www/html
+    depends_on:
+      - bonus-mariadb
+    restart: unless-stopped
+    networks:
+      - inception
+
+  bonus-mariadb:
+    build: ./bonus-mariadb
+    container_name: bonus-mariadb
+    image: bonus-mariadb
+    env_file:
+      - ../../.env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    restart: unless-stopped
+    networks:
+      - inception
+
+  bonus-redis:
+    build: ./bonus-redis
+    container_name: bonus-redis
+    image: bonus-redis
+    restart: unless-stopped
+    networks:
+      - inception
+  
+  bonus-ftp:
+    build: ./bonus-ftp
+    container_name: bonus-ftp
+    image: bonus-ftp
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    volumes:
+      - wordpress_data:/var/www/html
+    env_file:
+        - ../../.env
+    networks:
+      - inception
+    restart: unless-stopped
+
+  bonus-adminer:
+    build: ./bonus-adminer
+    container_name: bonus-adminer
+    image: bonus-adminer
+    ports:
+      - "8080:8080"
+    networks:
+      - inception
+    restart: unless-stopped
+
+  bonus-static:
+    build: ./bonus-static
+    container_name: bonus-static_site
+    image: bonus-static_site
+    ports:
+      - "8081:8081"
+    networks:
+      - inception
+    restart: unless-stopped
+
+
+  bonus-portainer:
+    build: ./bonus-portainer
+    container_name: bonus-portainer
+    image: bonus-portainer
+    ports:
+      - "9443:9443"
+      - "9000:9000"
+    volumes:
+      - portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - inception
+    restart: unless-stopped
+
+
+volumes:
+  wordpress_data:
+    name: wordpress_data
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/mtraore/data/wordpress
+
+  mariadb_data:
+    name: mariadb_data
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/mtraore/data/mariadb
+  
+  portainer_data:
+
+
+networks:
+  inception:
+    name: inception
+    driver: bridge
+
